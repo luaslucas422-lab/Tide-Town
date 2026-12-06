@@ -32,14 +32,20 @@ jobs:
           tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$tpl"
           unzip -q -j "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" 'templates/android_*' 'templates/version.txt' -d "$tpl"
+          echo "templates: $(cat $tpl/version.txt)"
           rm -f Godot_v*.zip Godot_v*.tpz
           ls "$tpl"
 
       - name: Import project + install Android (Gradle) build template
         run: |
           timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
-          timeout 300 "$RUNNER_TEMP/godot" --headless --install-android-build-template --quit 2>&1 | tee template.log | tail -5 || true
-          ls android/build | head
+          # install the Android (Gradle) build template the same way the editor does
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p android/build
+          unzip -q -o "$tpl/android_source.zip" -d android/build
+          touch android/build/.gdignore
+          printf "%s" "$(cat "$tpl/version.txt")" > android/.build_version
+          echo "template version: $(cat android/.build_version)"; ls android/build | head -20
 
       - name: Check scripts for errors
         run: |
@@ -71,7 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p logs; cp -f import.log export.log template.log logs/ 2>/dev/null || true
+          mkdir -p logs; cp -f import.log export.log logs/ 2>/dev/null || true
           ls android/build > logs/android_build_ls.txt 2>&1 || true
           gh release delete ci-logs --yes --cleanup-tag || true
           gh release create ci-logs logs/* --title "CI logs (failed build)" --notes "debug" --prerelease
