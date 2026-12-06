@@ -194,9 +194,9 @@ func _build_sea() -> void:
 
 # --- city ------------------------------------------------------------------
 func _build_city_ground() -> void:
-	box(Vector3(0, 0.5, CITY_Z / 2.0), Vector3(CITY_X * 2.0 + 10, 2.0, CITY_Z), mat(Color(0.78, 0.76, 0.7)))
+	box(Vector3(0, 0.5, CITY_Z / 2.0), Vector3(CITY_X * 2.0 + 10, 2.0, CITY_Z), mat(Color(0.52, 0.5, 0.47)))
 	# seawall lip between beach and boardwalk
-	box(Vector3(0, 1.45, 0.4), Vector3(CITY_X * 2.0 + 10, 0.3, 0.8), mat(Color(0.85, 0.82, 0.75)))
+	box(Vector3(0, 1.45, 0.4), Vector3(CITY_X * 2.0 + 10, 0.3, 0.8), mat(Color(0.66, 0.62, 0.55)))
 
 func _road(center: Vector3, size: Vector3, axis: float, c: float) -> void:
 	var m := shader_mat("res://shaders/road.gdshader")
@@ -214,15 +214,15 @@ func _build_roads() -> void:
 func _build_blocks() -> void:
 	var xs := [-CITY_X] + AVENUES + [CITY_X]
 	var zs := STREETS + [CITY_Z]
-	var palette := [Color(0.98, 0.78, 0.72), Color(0.72, 0.9, 0.88), Color(1.0, 0.93, 0.7),
-		Color(0.85, 0.8, 0.98), Color(0.98, 0.98, 0.95), Color(0.7, 0.82, 0.98), Color(1.0, 0.72, 0.82)]
+	var palette := [Color(0.93, 0.6, 0.52), Color(0.45, 0.76, 0.72), Color(0.93, 0.78, 0.45),
+		Color(0.66, 0.58, 0.88), Color(0.82, 0.8, 0.74), Color(0.5, 0.64, 0.88), Color(0.93, 0.52, 0.66)]
 	var bmats: Array[ShaderMaterial] = []
 	for i in palette.size():
 		var m := shader_mat("res://shaders/building.gdshader")
 		m.set_shader_parameter("base_color", palette[i])
 		m.set_shader_parameter("seed", float(i) * 3.1)
 		bmats.append(m)
-	var sidewalk := mat(Color(0.86, 0.84, 0.8))
+	var sidewalk := mat(Color(0.6, 0.58, 0.55))
 	var grass := mat(Color(0.42, 0.7, 0.35))
 	var police_done := false
 	for iz in range(zs.size() - 1):
