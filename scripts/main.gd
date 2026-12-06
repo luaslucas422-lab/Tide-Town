@@ -90,7 +90,7 @@ func _setup_environment() -> void:
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
@@ -123,7 +123,7 @@ func _update_sky(delta: float) -> void:
 	var dark := Game.storm_dark
 	var sun_dir := Vector3(cos(a), s, -0.35).normalized()
 	sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if abs(sun_dir.y) < 0.99 else Vector3.FORWARD)
-	sun.light_energy = clamp(s * 4.0, 0.0, 1.0) * (1.0 - dark * 0.7) * 0.75
+	sun.light_energy = clamp(s * 4.0, 0.0, 1.0) * (1.0 - dark * 0.7) * 0.55
 	sun.light_color = Color(1, 0.95, 0.85).lerp(Color(1, 0.6, 0.35), sunset)
 	sun.visible = sun.light_energy > 0.01
 	var moon_dir := -sun_dir
@@ -150,7 +150,8 @@ func _update_sky(delta: float) -> void:
 	sky_mat.sky_horizon_color = hor
 	sky_mat.ground_horizon_color = hor
 	sky_mat.ground_bottom_color = hor * 0.5
-	env.ambient_light_energy = 0.3 + day * 0.25 + _flash * 1.5
+	env.ambient_light_color = hor.lerp(top, 0.5)
+	env.ambient_light_energy = 0.35 + day * 0.15 + _flash * 1.5
 	env.fog_light_color = hor
 	env.fog_density = 0.0015 + Game.fog * 0.03 + dark * 0.004
 

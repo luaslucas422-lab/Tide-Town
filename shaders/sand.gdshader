@@ -13,11 +13,11 @@ void vertex() {
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void fragment() {
-	vec3 sand = vec3(0.93, 0.80, 0.55);
+	vec3 sand = vec3(0.70, 0.54, 0.31);   // linear-space sand
 	float g = hash(floor(wpos.xz * 6.0));
 	sand *= 0.92 + g * 0.12;
 	float wet = 1.0 - smoothstep(tide + 0.05, tide + 0.6, wpos.y);
-	sand = mix(sand, vec3(0.62, 0.52, 0.36), wet * 0.85);
+	sand = mix(sand, vec3(0.36, 0.27, 0.15), wet * 0.85);
 	// rocks / shells speckles
 	sand = mix(sand, vec3(1.0, 0.95, 0.9), step(0.985, g));
 	ALBEDO = sand * COLOR.rgb;

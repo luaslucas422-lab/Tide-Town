@@ -21,7 +21,7 @@ void fragment() {
 	float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.82);
 	win *= (1.0 - roof) * step(1.0, cell.y);
 	float rnd = fract(sin(dot(floor(cell) + vec2(seed, seed * 1.7), vec2(41.3, 289.1))) * 15731.7);
-	vec3 glass = vec3(0.32, 0.52, 0.68);
+	vec3 glass = vec3(0.12, 0.25, 0.38);
 	vec3 col = mix(base_color, glass, win * 0.85);
 	col = mix(col, base_color * 0.75, roof);
 	// ground floor stripe (shop fronts)
