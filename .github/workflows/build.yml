@@ -62,7 +62,14 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME  JAVA_HOME=$JAVA_HOME"
           mkdir -p build
           set -o pipefail
-          timeout 1200 "$RUNNER_TEMP/godot" --headless --verbose --export-debug "Quest" build/TideTown.apk 2>&1 | tee export.log
+          # Maven Central sometimes rate-limits CI runners (HTTP 429), so retry a few times
+          for attempt in 1 2 3 4; do
+            timeout 1200 "$RUNNER_TEMP/godot" --headless --verbose --export-debug "Quest" build/TideTown.apk > export.log 2>&1 || true
+            tail -5 export.log
+            if [ -f build/TideTown.apk ]; then break; fi
+            echo "Export attempt $attempt failed, retrying in $((attempt * 45))s..."
+            sleep $((attempt * 45))
+          done
           test -f build/TideTown.apk
           ls -la build
 
