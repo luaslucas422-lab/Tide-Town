@@ -1,0 +1,97 @@
+name: Build Quest APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.6.3"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download Godot + Android export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tpl"
+          unzip -q -j "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" 'templates/android_*' 'templates/version.txt' -d "$tpl"
+          rm -f Godot_v*.zip Godot_v*.tpz
+          ls "$tpl"
+
+      - name: Import project
+        run: timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
+
+      - name: Check scripts for errors
+        run: |
+          if grep -E "Parse Error|SCRIPT ERROR|Failed to load script" import.log; then
+            echo "::error::Script errors found (see above)"; exit 1
+          fi
+
+      - name: Export APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/keys/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME  JAVA_HOME=$JAVA_HOME"
+          mkdir -p build
+          timeout 900 "$RUNNER_TEMP/godot" --headless --export-debug "Quest" build/TideTown.apk 2>&1 | tee export.log
+          test -f build/TideTown.apk
+          ls -la build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TideTown-apk
+          path: build/TideTown.apk
+
+      - name: Publish to the "latest" release (easy phone download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest build/TideTown.apk \
+            --title "Tide Town (latest build)" \
+            --notes "Auto-built from ${GITHUB_SHA::7}. Sideload TideTown.apk onto your Quest." \
+            --prerelease
+
+  # Runs the game on a virtual screen and saves screenshots, to check the look without a headset.
+  screenshots:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install virtual display + software OpenGL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+      - name: Download Godot
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q Godot_v*.zip && mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+      - name: Take screenshots
+        run: |
+          timeout 300 "$RUNNER_TEMP/godot" --headless --import > /dev/null 2>&1 || true
+          mkdir -p /tmp/shots
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$RUNNER_TEMP/godot" --rendering-driver opengl3 --resolution 1280x720 -- --shots 2>&1 | tee run.log || true
+          grep -E "SCRIPT ERROR|Parse Error|ERROR" run.log | head -40 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            /tmp/shots/*.png
+            run.log
