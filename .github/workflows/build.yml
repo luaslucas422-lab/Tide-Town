@@ -35,8 +35,6 @@ jobs:
           rm -f Godot_v*.zip Godot_v*.tpz
           ls "$tpl"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Import project + install Android (Gradle) build template
         run: |
           timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
