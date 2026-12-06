@@ -35,8 +35,13 @@ jobs:
           rm -f Godot_v*.zip Godot_v*.tpz
           ls "$tpl"
 
-      - name: Import project
-        run: timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
+      - uses: android-actions/setup-android@v3
+
+      - name: Import project + install Android (Gradle) build template
+        run: |
+          timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
+          timeout 300 "$RUNNER_TEMP/godot" --headless --install-android-build-template --quit 2>&1 | tail -5 || true
+          ls android/build | head
 
       - name: Check scripts for errors
         run: |
@@ -56,6 +61,12 @@ jobs:
           test -f build/TideTown.apk
           ls -la build
 
+      - name: Check the APK is a Quest VR app
+        run: |
+          unzip -l build/TideTown.apk | grep -E "\.so$"
+          unzip -l build/TideTown.apk | grep -q libopenxr_loader.so || { echo "::error::OpenXR loader missing from APK"; exit 1; }
+          unzip -p build/TideTown.apk AndroidManifest.xml | tr -d '\0' | grep -aoE "IMMERSIVE_HMD|com\.oculus[a-zA-Z.]*" | sort -u
+
       - uses: actions/upload-artifact@v4
         with:
           name: TideTown-apk
@@ -74,6 +85,7 @@ jobs:
   # Runs the game on a virtual screen and saves screenshots, to check the look without a headset.
   screenshots:
     runs-on: ubuntu-latest
+    needs: apk
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -95,3 +107,10 @@ jobs:
           path: |
             /tmp/shots/*.png
             run.log
+      - name: Publish screenshots to the "screenshots" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp run.log /tmp/shots/run.log
+          gh release delete screenshots --yes --cleanup-tag || true
+          gh release create screenshots /tmp/shots/* --title "Screenshots (latest build)" --notes "Desktop render from CI" --prerelease
