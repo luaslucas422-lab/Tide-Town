@@ -38,7 +38,7 @@ jobs:
       - name: Import project + install Android (Gradle) build template
         run: |
           timeout 600 "$RUNNER_TEMP/godot" --headless --import 2>&1 | tee import.log || true
-          timeout 300 "$RUNNER_TEMP/godot" --headless --install-android-build-template --quit 2>&1 | tail -5 || true
+          timeout 300 "$RUNNER_TEMP/godot" --headless --install-android-build-template --quit 2>&1 | tee template.log | tail -5 || true
           ls android/build | head
 
       - name: Check scripts for errors
@@ -55,7 +55,8 @@ jobs:
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME  JAVA_HOME=$JAVA_HOME"
           mkdir -p build
-          timeout 900 "$RUNNER_TEMP/godot" --headless --export-debug "Quest" build/TideTown.apk 2>&1 | tee export.log
+          set -o pipefail
+          timeout 1200 "$RUNNER_TEMP/godot" --headless --verbose --export-debug "Quest" build/TideTown.apk 2>&1 | tee export.log
           test -f build/TideTown.apk
           ls -la build
 
@@ -64,6 +65,16 @@ jobs:
           unzip -l build/TideTown.apk | grep -E "\.so$"
           unzip -l build/TideTown.apk | grep -q libopenxr_loader.so || { echo "::error::OpenXR loader missing from APK"; exit 1; }
           unzip -p build/TideTown.apk AndroidManifest.xml | tr -d '\0' | grep -aoE "IMMERSIVE_HMD|com\.oculus[a-zA-Z.]*" | sort -u
+
+      - name: Publish logs if the build failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p logs; cp -f import.log export.log template.log logs/ 2>/dev/null || true
+          ls android/build > logs/android_build_ls.txt 2>&1 || true
+          gh release delete ci-logs --yes --cleanup-tag || true
+          gh release create ci-logs logs/* --title "CI logs (failed build)" --notes "debug" --prerelease
 
       - uses: actions/upload-artifact@v4
         with:
