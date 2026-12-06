@@ -29,5 +29,6 @@ void fragment() {
 	col = mix(col, vec3(0.2, 0.25, 0.3), shop * 0.7);
 	ALBEDO = col;
 	ROUGHNESS = mix(0.9, 0.15, win);
+	SPECULAR = mix(0.2, 0.6, win);
 	EMISSION = (win * step(0.45, rnd) + shop * 0.6) * night * vec3(1.0, 0.8, 0.45) * 1.4;
 }
