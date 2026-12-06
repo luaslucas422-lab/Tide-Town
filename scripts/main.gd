@@ -53,12 +53,12 @@ func _ready() -> void:
 	var t1: Node3D = load("res://scripts/treasure.gd").new()
 	t1.value = 150
 	add_child(t1)
-	t1.global_position = Vector3(85, world.beach_height(85, -55), -55)
+	t1.global_position = Vector3(85, world.beach_height(85, -75), -75)
 	var t2: Node3D = load("res://scripts/treasure.gd").new()
 	t2.value = 400
 	t2.is_chest = true
 	add_child(t2)
-	t2.global_position = Vector3(-178, world.beach_height(-178, -22), -22)
+	t2.global_position = Vector3(-178, world.beach_height(-178, -37), -37)
 
 	Game.toast.emit("Welcome to TIDE TOWN", Color(1, 0.85, 0.5))
 	if _shot_mode:
@@ -91,7 +91,7 @@ func _setup_environment() -> void:
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_density = 0.002
@@ -123,7 +123,7 @@ func _update_sky(delta: float) -> void:
 	var dark := Game.storm_dark
 	var sun_dir := Vector3(cos(a), s, -0.35).normalized()
 	sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3.UP if abs(sun_dir.y) < 0.99 else Vector3.FORWARD)
-	sun.light_energy = clamp(s * 4.0, 0.0, 1.0) * (1.0 - dark * 0.7) * 1.1
+	sun.light_energy = clamp(s * 4.0, 0.0, 1.0) * (1.0 - dark * 0.7) * 0.75
 	sun.light_color = Color(1, 0.95, 0.85).lerp(Color(1, 0.6, 0.35), sunset)
 	sun.visible = sun.light_energy > 0.01
 	var moon_dir := -sun_dir
@@ -150,7 +150,7 @@ func _update_sky(delta: float) -> void:
 	sky_mat.sky_horizon_color = hor
 	sky_mat.ground_horizon_color = hor
 	sky_mat.ground_bottom_color = hor * 0.5
-	env.ambient_light_energy = 0.35 + day * 0.6 + _flash * 1.5
+	env.ambient_light_energy = 0.3 + day * 0.25 + _flash * 1.5
 	env.fog_light_color = hor
 	env.fog_density = 0.0015 + Game.fog * 0.03 + dark * 0.004
 
@@ -183,10 +183,10 @@ func _run_screenshots() -> void:
 	var shots := [
 		["beach_day", 11.0, Vector3(-12, 3.5, -2), Vector3(40, 2.0, -40), Game.Weather.CLEAR],
 		["city_street", 13.0, Vector3(22, 3.0, 30), Vector3(-30, 6.0, 120), Game.Weather.CLEAR],
-		["pier_sunset", 18.6, Vector3(52, 4.5, -60), Vector3(60, 2.0, 5), Game.Weather.CLEAR],
+		["pier_sunset", 17.8, Vector3(52, 4.5, -60), Vector3(60, 2.0, 5), Game.Weather.CLEAR],
 		["night_city", 22.0, Vector3(0, 8.0, -20), Vector3(0, 10, 60), Game.Weather.CLEAR],
 		["storm_sea", 14.0, Vector3(30, 3.5, -8), Vector3(40, 0.0, -80), Game.Weather.HURRICANE],
-		["cave_lowtide", 12.0, Vector3(-178, 2.5, -45), Vector3(-178, 0.5, -20), Game.Weather.CLEAR],
+		["cave_lowtide", 12.0, Vector3(-178, 1.8, -62), Vector3(-178, 0.3, -38), Game.Weather.CLEAR],
 	]
 	await get_tree().create_timer(1.0).timeout
 	player.set_physics_process(false)

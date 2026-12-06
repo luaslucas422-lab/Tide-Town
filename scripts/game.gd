@@ -11,9 +11,9 @@ const WEATHER_NAMES := ["SUNNY", "FOGGY", "BIG WAVES", "STORM", "HURRICANE"]
 # --- Tuning ---------------------------------------------------------------
 const SECONDS_PER_HOUR := 30.0     # 24 in-game hours = 12 real minutes
 const TIDE_PERIOD := 480.0         # one full tide cycle = 8 real minutes
-const TIDE_RANGE := 1.2            # water goes from -1.2 m to +1.2 m
+const TIDE_RANGE := 0.9            # water goes from -0.9 m to +0.9 m
 const BEACH_TOP := 1.5             # height of the city / top of beach
-const BEACH_SLOPE := 0.06          # beach drops 6 cm per metre toward the sea
+const BEACH_SLOPE := 0.04          # beach drops 4 cm per metre toward the sea
 
 var money := 50
 var wanted := 0

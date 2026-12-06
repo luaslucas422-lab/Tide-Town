@@ -30,8 +30,8 @@ func build() -> void:
 	_build_blocks()
 	_build_boardwalk()
 	_build_pier(Vector3(60, 0, 0))
-	_build_cave(Vector3(-178, 0, -24))
-	_build_lifeguard_tower(Vector3(-40, 0, -14))
+	_build_cave(Vector3(-178, 0, -40))
+	_build_lifeguard_tower(Vector3(-40, 0, -11))
 	_build_beach_props()
 	_build_bounds()
 
@@ -122,7 +122,7 @@ func cylinder(pos: Vector3, radius: float, height: float, material: Material, co
 static func beach_height(x: float, z: float) -> float:
 	var h := Game.BEACH_TOP + z * Game.BEACH_SLOPE
 	# sandbar off the pier, only dry at low tide
-	h += 1.6 * exp(-pow((z + 55.0) / 6.0, 2.0)) * exp(-pow((x - 85.0) / 28.0, 2.0))
+	h += 1.25 * exp(-pow((z + 75.0) / 7.0, 2.0)) * exp(-pow((x - 85.0) / 28.0, 2.0))
 	# gentle dunes on the upper beach
 	if z > -20.0:
 		h += 0.25 * sin(x * 0.11) * sin(z * 0.3) * smoothstep(-20.0, -8.0, z)
@@ -173,7 +173,7 @@ func _build_beach() -> void:
 	body.add_child(cs)
 	mi.add_child(body)
 	# deep sea floor beyond the beach mesh
-	box(Vector3(0, -7.0, -400), Vector3(900, 1, 520), mat(Color(0.55, 0.48, 0.35)))
+	box(Vector3(0, -4.7, -400), Vector3(900, 1, 520), mat(Color(0.55, 0.48, 0.35)))
 
 func _build_sea() -> void:
 	var pm := PlaneMesh.new()
@@ -292,11 +292,11 @@ func _build_blocks() -> void:
 		box(Vector3(x, 5.7, 11.0), Vector3(0.5, 0.25, 0.5), lamp_mat, false)
 		x += 24.0
 
-func _sign(pos: Vector3, text: String, color: Color) -> void:
+func _sign(pos: Vector3, text: String, color: Color, px := 0.02) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 160
-	l.pixel_size = 0.02
+	l.pixel_size = px
 	l.modulate = color
 	l.outline_size = 24
 	l.outline_modulate = Color(0, 0, 0)
@@ -386,7 +386,7 @@ func _build_pier(origin: Vector3) -> void:
 	# rails
 	for side in [-3.45, 3.45]:
 		box(Vector3(origin.x + side, deck_y + 1.1, -6.0 - length / 2.0), Vector3(0.12, 0.1, length), wood)
-	_sign(Vector3(origin.x, deck_y + 4.0, -4.0), "TIDE TOWN PIER", Color(1, 0.85, 0.4))
+	_sign(Vector3(origin.x, deck_y + 4.0, -4.0), "TIDE TOWN PIER", Color(1, 0.85, 0.4), 0.012)
 	var arch := mat(Color(1, 1, 1))
 	box(Vector3(origin.x - 3.6, deck_y + 1.5, -4.0), Vector3(0.3, 4.0, 0.3), arch, false)
 	box(Vector3(origin.x + 3.6, deck_y + 1.5, -4.0), Vector3(0.3, 4.0, 0.3), arch, false)
@@ -404,7 +404,7 @@ func _build_cave(center: Vector3) -> void:
 	box(Vector3(center.x, floor_y + 2.5, center.z + 10.5), Vector3(14, 7, 3), rock)
 	box(Vector3(center.x, floor_y + 5.2, center.z), Vector3(14, 2.5, 22), rock2)
 	box(Vector3(center.x, floor_y + 7.0, center.z + 2.0), Vector3(10, 2.5, 14), rock)
-	_sign(Vector3(center.x, floor_y + 4.6, center.z - 11.2), "SMUGGLER'S CAVE", Color(0.9, 0.9, 1.0))
+	_sign(Vector3(center.x, floor_y + 6.8, center.z - 11.6), "SMUGGLER'S CAVE", Color(0.9, 0.9, 1.0), 0.007)
 
 
 func _build_lifeguard_tower(base: Vector3) -> void:
@@ -427,7 +427,7 @@ func _build_beach_props() -> void:
 		var x := rng.randf_range(-190.0, 190.0)
 		if abs(x - 60.0) < 8.0:
 			continue
-		var z := rng.randf_range(-26.0, -6.0)
+		var z := rng.randf_range(-14.0, -3.0)
 		var y := beach_height(x, z)
 		var c: Color = colors[i % colors.size()]
 		# umbrella
@@ -446,7 +446,7 @@ func _build_beach_props() -> void:
 		box(Vector3(x + 1.2, y + 0.03, z - 0.5), Vector3(1.0, 0.04, 1.9), mat(colors[(i + 2) % colors.size()]), false, self, rng.randf_range(-0.4, 0.4))
 	for i in 5:
 		var x := rng.randf_range(-80.0, 40.0)
-		var z := rng.randf_range(-20.0, -6.0)
+		var z := rng.randf_range(-12.0, -3.0)
 		spawn_beach_ball(Vector3(x, beach_height(x, z) + 0.6, z), colors[i % colors.size()])
 
 func spawn_beach_ball(pos: Vector3, c: Color) -> RigidBody3D:

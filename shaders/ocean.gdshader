@@ -12,7 +12,7 @@ uniform vec3 shallow_color : source_color = vec3(0.10, 0.62, 0.66);
 
 varying vec3 wpos;
 
-float shore_z() { return (tide - 1.5) / 0.06; }
+float shore_z() { return (tide - 1.5) / 0.04; }
 
 float wave(vec2 p) {
 	float x = p.x;
